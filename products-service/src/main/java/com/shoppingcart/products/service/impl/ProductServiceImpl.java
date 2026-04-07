@@ -40,7 +40,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public ProductResponse getProductById(Long id) {
         log.info("Fetching product with id: {}", id);
-        return fakeStoreRestClient.get()
+        ProductResponse product = fakeStoreRestClient.get()
                 .uri("/products/{id}", id)
                 .retrieve()
                 .onStatus(HttpStatusCode::is4xxClientError,
@@ -49,6 +49,12 @@ public class ProductServiceImpl implements ProductService {
                                     "Product not found with id: " + id);
                         })
                 .body(ProductResponse.class);
+
+        if (product == null || product.id() == null) {
+            throw new ProductNotFoundException("Product not found with id: " + id);
+        }
+
+        return product;
     }
 
     @Override
